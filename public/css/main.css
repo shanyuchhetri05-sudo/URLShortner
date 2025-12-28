@@ -1,0 +1,32 @@
+:root {
+  --bg-dark: #000000;
+  --bg-card: #0a0a0a;
+  --primary: #ffd700;
+  --primary-hover: #e6c200;
+  --text-main: #ffffff;
+  --text-muted: #a0a0a0;
+  --border: #1a1a1a;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body.premium-theme {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.text-accent {
+  color: var(--primary);
+}
+.mono {
+  font-family: var(--font-mono);
+}

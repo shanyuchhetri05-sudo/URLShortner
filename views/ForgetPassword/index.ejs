@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password - URL Shortener</title>
+    <link rel="stylesheet" href="/css/forgotpassword.css">
+</head>
+<body>
+    <div class="container">
+        <div class="forgot-password-card">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="#FFD700"/>
+                    <path d="M20 10L25 15H22V25H18V15H15L20 10Z" fill="#000"/>
+                    <path d="M12 28H28V30H12V28Z" fill="#000"/>
+                </svg>
+            </div>
+
+            <h1>Forgot Password?</h1>
+            <p class="subtitle">No worries, we'll send you reset instructions.</p>
+
+            <!-- Email Form -->
+            <form id="emailForm" class="forgot-form">
+                <div class="form-group">
+                    <label for="email">Email or Username</label>
+                    <input 
+                        type="text" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email or username"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Send Reset Code
+                </button>
+
+                <a href="/login" class="back-link">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Back to Login
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Verification Modal -->
+    <div id="verificationModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="24" fill="#FFD700" opacity="0.2"/>
+                    <path d="M24 16V24M24 28H24.01" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <h2>Verify Your Identity</h2>
+            <p class="modal-subtitle">We've sent a 6-digit code to <span id="emailDisplay"></span></p>
+
+            <form id="verificationForm" class="verification-form">
+                <div class="code-inputs">
+                    <input type="text" maxlength="1" class="code-input" data-index="0">
+                    <input type="text" maxlength="1" class="code-input" data-index="1">
+                    <input type="text" maxlength="1" class="code-input" data-index="2">
+                    <input type="text" maxlength="1" class="code-input" data-index="3">
+                    <input type="text" maxlength="1" class="code-input" data-index="4">
+                    <input type="text" maxlength="1" class="code-input" data-index="5">
+                </div>
+
+                <div class="resend-section">
+                    <p>Didn't receive the code? <button type="button" class="resend-link" onclick="resendCode()">Resend</button></p>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Verify Code
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Handle email form submission
+        document.getElementById('emailForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            
+            // TODO: Send actual request to backend
+           const res = await fetch('/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id:email })
+            });
+            
+            const data = await res.json();
+            
+            if(data.success){
+            
+            // Display email in modal
+            document.getElementById('emailDisplay').textContent = email;
+            // Show verification modal
+            openModal();
+        }
+        });
+    
+        
+        // Handle verification code inputs
+        const codeInputs = document.querySelectorAll('.code-input');
+        
+        codeInputs.forEach((input, index) => {
+            input.addEventListener('input', function(e) {
+                const value = e.target.value;
+                
+                if (value.length === 1 && index < codeInputs.length - 1) {
+                    codeInputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    codeInputs[index - 1].focus();
+                }
+            });
+
+            // Paste handling
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').slice(0, 6);
+                
+                pastedData.split('').forEach((char, i) => {
+                    if (codeInputs[i]) {
+                        codeInputs[i].value = char;
+                    }
+                });
+                
+                const lastFilledIndex = Math.min(pastedData.length, codeInputs.length - 1);
+                codeInputs[lastFilledIndex].focus();
+            });
+        });
+    
+
+        // Handle verification form submission
+        document.getElementById('verificationForm').addEventListener('submit',async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            console.log("email:",email);
+            
+            const code = Array.from(codeInputs).map(input => input.value).join('');
+            
+            if (code.length === 6) {
+                // TODO: Send verification code to backend
+            const result = await fetch("/postVerification",{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({ code,id:email })
+                });
+                const data = await result.json()
+
+                
+
+                if(data.success)
+
+            {
+                    console.log('Verification code:', code);
+                alert('Verification successful! Redirecting to reset password page...');
+                // Redirect to reset password page
+               
+                
+                window.location.href = `/reset-password?id=${email}`;
+                
+                
+            }
+            else
+            {
+                 alert('Verification unsuccessful!Invalid Code...');
+            }
+            }
+        });
+
+        function openModal() {
+            document.getElementById('verificationModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => {
+                codeInputs[0].focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            document.getElementById('verificationModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            codeInputs.forEach(input => input.value = '');
+        }
+
+        function resendCode() {
+            const email = document.getElementById('email').value;
+            
+            // TODO: Send resend request to backend
+            console.log('Resending code to:', email);
+            
+            alert('Verification code resent!');
+        }
+
+        // Close modal on overlay click
+        document.querySelector('.modal-overlay').addEventListener('click', closeModal);
+    </script>
+</body>
+</html>

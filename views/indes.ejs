@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shortly | Premium URL Shortener</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/navbar.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+</head>
+<body class="premium-theme">
+  <%- include('partials/navbar') %>
+
+  <main class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        Simplify your links, <br>
+        <span class="text-accent">amplify your reach.</span>
+      </h1>
+      <p class="hero-subtitle">
+        The most advanced URL shortener for professional creators and businesses. 
+        Track every click with exquisite precision.
+      </p>
+
+      <div class="shortener-container">
+        <form id="shorten-form" class="shorten-form">
+          <div class="input-group">
+            <span class="input-icon">🔗</span>
+            <input 
+              type="url" 
+              name="longUrl" 
+              placeholder="Paste your long link here..." 
+              required
+              class="url-input"
+            >
+            <button type="submit" class="btn-shorten">
+              Shorten <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </form>
+
+        <% if (locals.shortLink) { %>
+        <div class="result-card fade-in">
+          <div class="result-header">
+            <span class="status-badge">Link Ready</span>
+            <button class="btn-copy" onclick="copyToClipboard()">Copy Link</button>
+          </div>
+          <div class="result-body">
+            <div class="url-display">
+              <label>Short Link</label>
+              <p id="short-url" class="text-accent mono"><%= shortLink %></p>
+            </div>
+            <div class="url-display original">
+              <label>Original Link</label>
+              <p class="mono truncate"><%= longUrl %></p>
+            </div>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-value">1.2M+</span>
+          <span class="stat-label">Links Shortened</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">99.9%</span>
+          <span class="stat-label">Uptime</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function copyToClipboard() {
+      const urlText = document.getElementById('short-url').innerText;
+      navigator.clipboard.writeText(urlText).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.innerText = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copy Link';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
